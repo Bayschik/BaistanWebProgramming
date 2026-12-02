@@ -1,0 +1,18 @@
+{% extends "pages/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<ul>
+{% for p in products %}
+  <li>
+    {{ p.name }} — {{ p.price }} сом ({{ p.get_category_display }})
+    {% if p.old_price %}<s>{{ p.old_price }}</s>{% endif %}
+    {% if not p.in_stock %}— нет в наличии{% endif %}
+  </li>
+{% empty %}
+  <li>Товаров пока нет.</li>
+{% endfor %}
+</ul>
+{% endblock %}
