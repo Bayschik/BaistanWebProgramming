@@ -4,15 +4,43 @@
 
 {% block content %}
 <h1>{{ title }}</h1>
+
+<form method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию">
+
+  <select name="category">
+    <option value="">Все категории</option>
+    {% for value, label in categories %}
+      <option value="{{ value }}"{% if value == category %} selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="sort">
+    {% for value, label in sort_choices %}
+      <option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>
+{% endfor %}
+  </select>
+
+  <label>
+    <input type="checkbox" name="in_stock" value="1"{% if in_stock %} checked{% endif %}>
+    Только в наличии
+  </label>
+
+  <button type="submit">Найти</button>
+  <a href="{% url 'catalog:list' %}">Сбросить</a>
+</form>
+
+<p>Найдено: {{ products|length }}</p>
+
 <ul>
 {% for p in products %}
   <li>
-    {{ p.name }} — {{ p.price }} сом ({{ p.get_category_display }})
-    {% if p.old_price %}<s>{{ p.old_price }}</s>{% endif %}
-    {% if not p.in_stock %}— нет в наличии{% endif %}
+    <a href="{% url 'catalog:detail' p.pk %}">{{ p.name }}</a>
+    — {{ p.price }} сом
+    {% if not p.in_stock %}(нет в наличии){% endif %}
   </li>
 {% empty %}
-  <li>Товаров пока нет.</li>
+  <li>Ничего не найдено.</li>
 {% endfor %}
 </ul>
 {% endblock %}

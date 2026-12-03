@@ -1,0 +1,13 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Удаление курса{% endblock %}
+
+{% block content %}
+<h1>Скрыть курс «{{ course.title }}»?</h1>
+<p>Курс станет неактивным и перестанет отображаться в каталоге.</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Да, удалить</button>
+  <a href="{% url 'courses:detail' course.pk %}">Отмена</a>
+</form>
+{% endblock %}

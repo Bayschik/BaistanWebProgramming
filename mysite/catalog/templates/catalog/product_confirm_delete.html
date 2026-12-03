@@ -1,0 +1,13 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Удаление{% endblock %}
+
+{% block content %}
+<h1>Удалить «{{ product.name }}»?</h1>
+<p>Действие необратимо.</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Да, удалить</button>
+  <a href="{% url 'catalog:detail' product.pk %}">Отмена</a>
+</form>
+{% endblock %}

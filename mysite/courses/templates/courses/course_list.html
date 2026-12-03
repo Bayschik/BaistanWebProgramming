@@ -5,38 +5,48 @@
 {% block content %}
 <h1>{{ title }}</h1>
 
-<table border="1" cellpadding="6" cellspacing="0">
-  <thead>
-    <tr>
-      <th>Название</th>
-      <th>Преподаватель</th>
-      <th>Часов</th>
-      <th>Цена</th>
-      <th>Цена с НДС (12%)</th>
-      <th>Уровень</th>
-      <th>Статус набора</th>
-      <th>Дата старта</th>
-      <th>Примечание</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for course in courses %}
-      <tr>
-        <td>{{ course.title }}</td>
-        <td>{{ course.teacher }}</td>
-        <td>{{ course.hours }}</td>
-        <td>{{ course.price }}</td>
-        <td>{{ course.price_with_vat }}</td>
-        <td>{{ course.get_level_display }}</td>
-        <td>{% if course.is_open %}Открыт{% else %}Закрыт{% endif %}</td>
-        <td>{% if course.start_date %}{{ course.start_date }}{% endif %}</td>
-        <td>{% if course.notes %}{{ course.notes }}{% endif %}</td>
-      </tr>
-    {% empty %}
-      <tr>
-        <td colspan="9">Курсов пока нет.</td>
-      </tr>
+<form method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию или преподавателю">
+
+  <select name="level">
+    <option value="">Все уровни</option>
+    {% for value, label in levels %}
+      <option value="{{ value }}"{% if value == level %} selected{% endif %}>{{ label }}</option>
     {% endfor %}
-  </tbody>
-</table>
+  </select>
+
+  <input type="number" name="min" value="{{ min_hours }}" placeholder="Часов от">
+  <input type="number" name="max" value="{{ max_hours }}" placeholder="Часов до">
+
+  <select name="sort">
+    {% for value, label in sort_choices %}
+      <option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <label>
+    <input type="checkbox" name="is_open" value="1"{% if is_open %} checked{% endif %}>
+    Идёт набор
+  </label>
+
+  <button type="submit">Найти</button>
+  <a href="{% url 'courses:list' %}">Сбросить</a>
+</form>
+
+<p>
+  Найдено курсов: {{ stats.total_count }}
+  {% if stats.avg_price %}· Средняя цена: {{ stats.avg_price|floatformat:2 }} сом{% endif %}
+</p>
+
+<ul>
+{% for course in courses %}
+  <li>
+    <a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a>
+    — {{ course.hours }} ч., {{ course.price }} сом ({{ course.get_level_display }})
+    {% if not course.is_open %}— набор закрыт{% endif %}
+  </li>
+{% empty %}
+  <li>Курсы не найдены.</li>
+{% endfor %}
+</ul>
 {% endblock %}

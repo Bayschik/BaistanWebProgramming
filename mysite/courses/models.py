@@ -1,10 +1,9 @@
-from decimal import Decimal, ROUND_HALF_UP
 from django.db import models
 
 
 class Course(models.Model):
     LEVEL_CHOICES = [
-        ("beginner", "Начальный"),
+        ("basic", "Начальный"),
         ("intermediate", "Средний"),
         ("advanced", "Продвинутый"),
     ]
@@ -17,10 +16,12 @@ class Course(models.Model):
         "Уровень",
         max_length=20,
         choices=LEVEL_CHOICES,
-        default="beginner",
+        default="basic",
     )
     is_open = models.BooleanField("Набор открыт", default=True)
     start_date = models.DateField("Дата старта", null=True, blank=True)
+    notes = models.CharField("Примечание", max_length=200, null=True, blank=True)
+    is_active = models.BooleanField("Активен", default=True)
 
     class Meta:
         verbose_name = "Курс"
@@ -29,7 +30,3 @@ class Course(models.Model):
 
     def __str__(self):
         return self.title
-
-    def price_with_vat(self, vat_rate=Decimal("0.12")):
-        total = self.price * (Decimal("1.00") + vat_rate)
-        return total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

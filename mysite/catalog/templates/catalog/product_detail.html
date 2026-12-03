@@ -1,0 +1,16 @@
+{% extends "pages/base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ product.name }}</h1>
+<p>Категория: {{ product.get_category_display }}</p>
+<p>Цена: {{ product.price }} сом
+  {% if product.old_price %}<s>{{ product.old_price }}</s>{% endif %}</p>
+<p>{% if product.in_stock %}В наличии{% else %}Нет в наличии{% endif %}</p>
+{% if product.description %}<p>{{ product.description }}</p>{% endif %}
+<p>
+  <a href="{% url 'catalog:list' %}">← К каталогу</a> ·
+  <a href="{% url 'catalog:delete' product.pk %}">Удалить</a>
+</p>
+{% endblock %}
