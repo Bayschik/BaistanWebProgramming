@@ -1,0 +1,25 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Очистка товаров без наличия{% endblock %}
+
+{% block content %}
+<h1>Очистка товаров без наличия</h1>
+
+{% if count > 0 %}
+  <p>Найдено товаров без наличия: <strong>{{ count }}</strong>. Вы уверены, что хотите их удалить?</p>
+  <ul>
+    {% for product in products %}
+      <li>{{ product.name }} — {{ product.price }} ₽</li>
+    {% endfor %}
+  </ul>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Удалить все ({{ count }})</button>
+    <a href="{% url 'catalog:list' %}">Отмена</a>
+  </form>
+{% else %}
+  <p>Товаров без наличия нет.</p>
+  <p><a href="{% url 'catalog:list' %}">Вернуться к списку</a></p>
+{% endif %}
+{% endblock %}

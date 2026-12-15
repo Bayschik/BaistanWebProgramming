@@ -2,21 +2,30 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <title>{% block title %}Мой магазин{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'pages/css/style.css' %}">
-  {% block extra_head %}{% endblock %}
+    <meta charset="UTF-8">
+    <title>{% block title %}Мой магазин{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'pages/css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+
+    <style>
+        .errorlist { color: #b00020; list-style: none; padding: 0; margin: 4px 0; }
+        .invalid input, .invalid textarea { border: 1px solid #b00020; }
+        .required label::after { content: " *"; color: #b00020; }
+        .suffix { margin-left: 6px; color: #555; }
+        .input { padding: 4px 6px; }
+    </style>
+
 </head>
 <body>
-  <header>
+<header>
     <img src="{% static 'pages/img/logo.svg' %}" alt="Логотип" height="32">
     {% include "pages/includes/navbar.html" %}
-  </header>
-  <main>
+</header>
+<main>
     {% block content %}{% endblock %}
-  </main>
-  {% include "pages/includes/footer.html" %}
-  <script src="{% static 'pages/js/app.js' %}"></script>
-  {% block scripts %}{% endblock %}
+</main>
+{% include "pages/includes/footer.html" %}
+<script src="{% static 'pages/js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

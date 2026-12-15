@@ -1,4 +1,7 @@
 from django.db import models
+from django.core.validators import MinValueValidator
+from django.db import models
+
 
 class Product(models.Model):
     CATEGORY_CHOICES = [
@@ -14,8 +17,10 @@ class Product(models.Model):
         null=True, blank=True
     )
     price = models.DecimalField(
-        "Цена", max_digits=10, decimal_places=2
+        "Цена", max_digits=10, decimal_places=2,
+        validators=[MinValueValidator(0)],
     )
+
     category = models.CharField(
         "Категория", max_length=20,
         choices=CATEGORY_CHOICES, default="accessories",

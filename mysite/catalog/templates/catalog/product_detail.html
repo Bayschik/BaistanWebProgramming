@@ -12,5 +12,6 @@
 <p>
   <a href="{% url 'catalog:list' %}">← К каталогу</a> ·
   <a href="{% url 'catalog:delete' product.pk %}">Удалить</a>
+  <a href="{% url 'catalog:update' product.pk %}">Изменить</a>
 </p>
 {% endblock %}
