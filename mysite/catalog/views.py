@@ -4,6 +4,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from .models import Product
 from .forms import ProductForm
+from django.contrib.auth.decorators import login_required, permission_required
 
 SORT_CHOICES = {
     "name": "По названию",
@@ -12,6 +13,8 @@ SORT_CHOICES = {
 }
 
 
+@login_required
+@permission_required("catalog.view_product", raise_exception=True)
 def product_list(request):
     products = Product.objects.all()
 
@@ -45,6 +48,8 @@ def product_list(request):
     return render(request, "catalog/product_list.html", context)
 
 
+@login_required
+@permission_required("catalog.view_product", raise_exception=True)
 def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)
     return render(request, "catalog/product_detail.html", {"product": product})
@@ -63,7 +68,8 @@ def product_detail(request, pk):
     return render(request, "catalog/product_detail.html",
                   {"product": product})
 
-
+@login_required
+@permission_required("catalog.delete_product", raise_exception=True)
 def product_delete(request, pk):
     product = get_object_or_404(Product, pk=pk)
     if request.method == "POST":
@@ -184,6 +190,8 @@ def product_clear(request):
     })
 
 
+@login_required
+@permission_required("catalog.add_product", raise_exception=True)
 def product_create(request):
     if request.method == "POST":
         form = ProductForm(request.POST)
@@ -197,6 +205,8 @@ def product_create(request):
                   {"form": form, "title": "Новый товар"})
 
 
+@login_required
+@permission_required("catalog.change_product", raise_exception=True)
 def product_update(request, pk):
     product = get_object_or_404(Product, pk=pk)
     if request.method == "POST":

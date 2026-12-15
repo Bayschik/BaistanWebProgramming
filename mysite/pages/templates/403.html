@@ -1,0 +1,9 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Доступ запрещён{% endblock %}
+
+{% block content %}
+<h1>Доступ запрещён</h1>
+<p>У вас нет прав для этого действия. Обратитесь к администратору.</p>
+<p><a href="{% url 'catalog:list' %}">К каталогу</a></p>
+{% endblock %}

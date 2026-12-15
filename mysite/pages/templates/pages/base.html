@@ -20,7 +20,29 @@
 <header>
     <img src="{% static 'pages/img/logo.svg' %}" alt="Логотип" height="32">
     {% include "pages/includes/navbar.html" %}
+    <nav>
+        {% if user.is_authenticated %}
+        Вы вошли как {{ user.username }}
+        <form method="post" action="{% url 'logout' %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit">Выйти</button>
+        </form>
+        {% else %}
+        <a href="{% url 'signup' %}">Регистрация</a>
+        <a href="{% url 'login' %}">Войти</a>
+        {% endif %}
+    </nav>
+
 </header>
+
+{% if messages %}
+<ul class="messages">
+    {% for message in messages %}
+    <li>{{ message }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
 <main>
     {% block content %}{% endblock %}
 </main>

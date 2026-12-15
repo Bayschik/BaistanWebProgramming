@@ -9,9 +9,14 @@
   {% if product.old_price %}<s>{{ product.old_price }}</s>{% endif %}</p>
 <p>{% if product.in_stock %}В наличии{% else %}Нет в наличии{% endif %}</p>
 {% if product.description %}<p>{{ product.description }}</p>{% endif %}
+
 <p>
-  <a href="{% url 'catalog:list' %}">← К каталогу</a> ·
-  <a href="{% url 'catalog:delete' product.pk %}">Удалить</a>
-  <a href="{% url 'catalog:update' product.pk %}">Изменить</a>
+  <a href="{% url 'catalog:list' %}">← К каталогу</a>
+  {% if perms.catalog.change_product %}
+  · <a href="{% url 'catalog:update' product.pk %}">Изменить</a>
+  {% endif %}
+  {% if perms.catalog.delete_product %}
+  · <a href="{% url 'catalog:delete' product.pk %}">Удалить</a>
+  {% endif %}
 </p>
 {% endblock %}

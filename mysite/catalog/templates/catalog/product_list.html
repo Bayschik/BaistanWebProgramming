@@ -6,7 +6,9 @@
 <h1>{{ title }}</h1>
 
 <p>
-  <a href="{% url 'catalog:create' %}">Добавить товар</a>
+  {% if perms.catalog.add_product %}
+<p><a href="{% url 'catalog:create' %}">Добавить товар</a></p>
+{% endif %}
   <a href="{% url 'catalog:clear' %}">Очистить товары без наличия</a>
 </p>
 
