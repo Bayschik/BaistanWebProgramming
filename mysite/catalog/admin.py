@@ -1,26 +1,48 @@
-
 from django.contrib import admin, messages
 from django.db.models import F
 from decimal import Decimal
+from django.contrib import admin, messages
+from django.db.models import Count
+from .models import Brand, Product, ProductDetails, Tag
 
-from .models import Product
+@admin.register(Brand)
+class BrandAdmin(admin.ModelAdmin):
+    list_display = ("name", "product_count")
+    search_fields = ("name",)
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(n_products=Count("products"))
+
+    @admin.display(description="Товаров", ordering="n_products")
+    def product_count(self, obj):
+        return obj.n_products
+
+
+@admin.register(Tag)
+class TagAdmin(admin.ModelAdmin):
+    search_fields = ("name",)
+
+
+class ProductDetailsInline(admin.StackedInline):
+    model = ProductDetails
+    extra = 0
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
 
     # Столбцы таблицы
-    list_display = (
-        "name",
-        "category",
-        "price",
-        "old_price",
-        "in_stock",
-        "name_length",
-        "created_at",
+    list_display = ("name", "brand", "category", "price", "in_stock", "created_at")
+    list_select_related = ("brand",)
+    inlines = [ProductDetailsInline]
+    filter_horizontal = ("tags",)
+    list_filter = ("brand", "category", "in_stock", "created_at")
+    search_fields = ("name", "description")
+    fieldsets = (
+        ("Основное", {"fields": ("name", "category", "brand", "tags", "description")}),
+        ("Цена и наличие", {"fields": ("price", "old_price", "in_stock")}),
     )
 
-    # По клику на название открывается товар
+        # По клику на название открывается товар
     list_display_links = ("name",)
 
     # Фильтры

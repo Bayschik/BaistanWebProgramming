@@ -4,7 +4,10 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from .models import Product
 from .forms import ProductForm
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
 
 SORT_CHOICES = {
     "name": "По названию",
@@ -16,7 +19,7 @@ SORT_CHOICES = {
 @login_required
 @permission_required("catalog.view_product", raise_exception=True)
 def product_list(request):
-    products = Product.objects.all()
+    products = Product.objects.select_related("brand").prefetch_related("tags")
 
     q = request.GET.get("q", "").strip()
     category = request.GET.get("category", "")
@@ -51,7 +54,7 @@ def product_list(request):
 @login_required
 @permission_required("catalog.view_product", raise_exception=True)
 def product_detail(request, pk):
-    product = get_object_or_404(Product, pk=pk)
+    product = get_object_or_404(Product.objects.select_related("brand", "author").prefetch_related("tags"), pk=pk)
     return render(request, "catalog/product_detail.html", {"product": product})
 
 
@@ -196,7 +199,10 @@ def product_create(request):
     if request.method == "POST":
         form = ProductForm(request.POST)
         if form.is_valid():
-            product = form.save()
+            product = form.save(commit=False)  # объект ещё не записан в базу
+            product.author = request.user  # поле вне формы
+            product.save()
+            form.save_m2m()  # метки сохраняются отдельно
             messages.success(request, f"Товар «{product.name}» добавлен.")
             return redirect("catalog:detail", pk=product.pk)
     else:
@@ -209,14 +215,32 @@ def product_create(request):
 @permission_required("catalog.change_product", raise_exception=True)
 def product_update(request, pk):
     product = get_object_or_404(Product, pk=pk)
+
+    if product.author != request.user and not request.user.is_superuser:
+        raise PermissionDenied
+
     if request.method == "POST":
-        form = ProductForm(request.POST, instance=product)
+        form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             form.save()
-            messages.success(request, f"Товар «{product.name}» сохранён.")
             return redirect("catalog:detail", pk=product.pk)
     else:
         form = ProductForm(instance=product)
-        return render(request, "catalog/product_form.html",
-                  {"form": form, "title": "Редактирование"})
 
+    # Обязательный return для GET и для случая, когда POST-форма невалидна
+    return render(request, "catalog/product_form.html", {"form": form})
+
+@login_required
+def my_products(request):
+    products = (
+        request.user.products.select_related("brand")
+        .prefetch_related("tags")
+    )
+    return render(
+        request,
+        "catalog/my_products.html",
+        {
+            "products": products,
+            "total": products.count(),
+        },
+    )

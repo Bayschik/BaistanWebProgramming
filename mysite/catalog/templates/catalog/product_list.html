@@ -40,14 +40,17 @@
 <p>Найдено: {{ products|length }}</p>
 
 <ul>
-{% for p in products %}
-  <li>
-    <a href="{% url 'catalog:detail' p.pk %}">{{ p.name }}</a>
-    — {{ p.price }} сом
-    {% if not p.in_stock %}(нет в наличии){% endif %}
-  </li>
-{% empty %}
-  <li>Ничего не найдено.</li>
-{% endfor %}
+    {% for p in products %}
+    <li>
+        <a href="{% url 'catalog:detail' p.pk %}">{{ p.name }}</a>
+        — {{ p.price }} сом
+        {% if not p.in_stock %}(нет в наличии){% endif %}
+        {% if p.brand %}· {{ p.brand }}{% endif %}
+        {% for tag in p.tags.all %}<small>#{{ tag }}</small>{% endfor %}
+
+    </li>
+    {% empty %}
+    <li>Ничего не найдено.</li>
+    {% endfor %}
 </ul>
 {% endblock %}

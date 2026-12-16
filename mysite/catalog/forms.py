@@ -19,7 +19,7 @@ class ProductForm(forms.ModelForm):
 
     class Meta:
         model = Product
-        fields = ["name", "description", "price", "old_price", "category", "in_stock"]
+        fields = ["name", "description", "price", "old_price", "category", "brand", "tags", "in_stock"]
         localized_fields = ["price", "old_price"]
         help_texts = {
             "old_price": "Заполните, если на товар действует скидка.",
@@ -37,6 +37,8 @@ class ProductForm(forms.ModelForm):
             "price": SuffixInput(
                 suffix="сом", input_type="text", attrs={"inputmode": "decimal"}
             ),
+            "category": forms.RadioSelect,
+            "tags": forms.CheckboxSelectMultiple,
         }
 
     def __init__(self, *args, **kwargs):
@@ -45,6 +47,8 @@ class ProductForm(forms.ModelForm):
             validate_not_only_digits,
             validate_no_repeated_chars,
         ])
+        if "brand" in self.fields:
+            self.fields["brand"].empty_label = "Без бренда"
         for field in self.fields.values():
             if not isinstance(field.widget, forms.CheckboxInput):
                 field.widget.attrs.setdefault("class", "input")
