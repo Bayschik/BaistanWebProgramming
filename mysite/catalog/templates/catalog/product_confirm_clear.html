@@ -16,10 +16,10 @@
   <form method="post">
     {% csrf_token %}
     <button type="submit">Удалить все ({{ count }})</button>
-    <a href="{% url 'catalog:list' %}">Отмена</a>
+    <a href="{% url 'catalog:product_list' %}">Отмена</a>
   </form>
 {% else %}
   <p>Товаров без наличия нет.</p>
-  <p><a href="{% url 'catalog:list' %}">Вернуться к списку</a></p>
+  <p><a href="{% url 'catalog:product_list' %}">Вернуться к списку</a></p>
 {% endif %}
 {% endblock %}
